@@ -74,7 +74,7 @@ body{font-family:var(--font);color:var(--ink);background:var(--skyC);overflow-x:
 @keyframes wag{to{transform:rotate(14deg)}}
 .lampglow{opacity:0;transition:opacity .8s}
 [data-theme=night] .lampglow{opacity:.55}
-.photo{position:absolute;left:-6%;top:-6%;width:36%;padding:8px 8px 22px;border-radius:4px}
+.photo{position:absolute;left:-6%;top:-6%;width:48%;padding:8px 8px 22px;border-radius:4px}
 .photo img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;object-position:top;border-radius:2px}
 .scroll{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);color:var(--paper);text-decoration:none;font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:6px;animation:nudge 1.8s infinite}
 @keyframes nudge{50%{transform:translate(-50%,6px)}}
@@ -111,7 +111,7 @@ footer p{margin-bottom:6px}footer .label{margin:0}
   html{scroll-snap-type:none}
   .scene{padding:76px 30px 48px 18px;min-height:auto}
   .hero{flex-direction:column;gap:30px;padding-top:80px;min-height:100svh}
-  .room-wrap{max-width:360px;width:100%}.photo{left:-2%;top:-8%;width:40%}
+  .room-wrap{max-width:360px;width:100%}.photo{left:-2%;top:2%;width:56%}
   .hero-text{text-align:left}
   .g3,.g4{grid-template-columns:1fr}
   .big{padding:30px 22px}
