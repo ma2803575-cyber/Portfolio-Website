@@ -1,18 +1,18 @@
 :root{
   --font:'Space Grotesk',system-ui,sans-serif;--mono:'DM Mono',ui-monospace,monospace;
-  --skyA:#8fb3d4;--skyB:#6289ae;--skyC:#3f6285;
-  --ink:#2b2118;--ink2:#6b5a4a;--paper:#fff6e4;--paperEdge:#e6d9c2;--accent:#2f6f6b;--accentInk:#fff;
-  --wallA:#dfe7ef;--wallB:#c6d3e0;--wallC:#a9bacb;--floor:#a9835c;--floorEdge:#8a6a49;--floorEdge2:#6f5439;
-  --win:#bfe0f7;--frame:#f7f9fc;--sunc:#fff6cf;--wood:#b08a63;--woodDark:#8f6c49;--woodDarker:#6f5133;
-  --poster:#3d7f78;--cream:#fff6e4;--rug:#5f7f96;--screen:#3a4a6b;--lamp:#ffd98a;--glow:#ffe9b0;
+  --skyA:#9b5261;--skyB:#6b2c3b;--skyC:#441a25;
+  --ink:#2b2118;--ink2:#6b5a4a;--paper:#fff6e4;--paperEdge:#e6d9c2;--accent:#7a1f33;--accentInk:#fff;
+  --wallA:#f0e2e5;--wallB:#dcc6cd;--wallC:#c4a7b2;--floor:#a9835c;--floorEdge:#8a6a49;--floorEdge2:#6f5439;
+  --win:#eddbe0;--frame:#fbf6f6;--sunc:#fff6cf;--wood:#b08a63;--woodDark:#8f6c49;--woodDarker:#6f5133;
+  --poster:#7a1f33;--cream:#fff6e4;--rug:#8c3a4c;--screen:#3a4a6b;--lamp:#ffd98a;--glow:#ffe9b0;
   --shadow:0 14px 30px rgba(80,35,10,.25);
 }
 [data-theme=night]{
-  --skyA:#1b2550;--skyB:#121a3d;--skyC:#0a0f26;
-  --ink:#2b2433;--ink2:#6a6078;--paper:#f3ead8;--paperEdge:#d6c8aa;--accent:#8fc0e8;--accentInk:#0f1a2c;
-  --wallA:#3a3f73;--wallB:#2f3463;--wallC:#262a54;--floor:#5a4466;--floorEdge:#43324f;--floorEdge2:#35273f;
-  --win:#16204a;--frame:#9aa3d6;--sunc:#f3f0d0;--wood:#7a5a5a;--woodDark:#5f4546;--woodDarker:#4a3436;
-  --poster:#7fb0d8;--rug:#8a4a6a;--screen:#5fb3ff;--lamp:#ffd27a;--glow:#ffd27a;
+  --skyA:#2c1420;--skyB:#1d0d15;--skyC:#11070d;
+  --ink:#2b2433;--ink2:#6a6078;--paper:#f3ead8;--paperEdge:#d6c8aa;--accent:#e0a0b0;--accentInk:#2a0f18;
+  --wallA:#4a2c39;--wallB:#3d2430;--wallC:#301c26;--floor:#523340;--floorEdge:#3f2530;--floorEdge2:#301c25;
+  --win:#241322;--frame:#c0a9b4;--sunc:#f3f0d0;--wood:#7a5a5a;--woodDark:#5f4546;--woodDarker:#4a3436;
+  --poster:#d9a2ae;--rug:#7d3a4c;--screen:#5fb3ff;--lamp:#ffd27a;--glow:#ffd27a;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;scroll-snap-type:y proximity}
@@ -74,7 +74,7 @@ body{font-family:var(--font);color:var(--ink);background:var(--skyC);overflow-x:
 @keyframes wag{to{transform:rotate(14deg)}}
 .lampglow{opacity:0;transition:opacity .8s}
 [data-theme=night] .lampglow{opacity:.55}
-.photo{position:absolute;left:-6%;top:-6%;width:30%;padding:8px 8px 22px;border-radius:4px}
+.photo{position:absolute;left:-6%;top:-6%;width:36%;padding:8px 8px 22px;border-radius:4px}
 .photo img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;object-position:top;border-radius:2px}
 .scroll{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);color:var(--paper);text-decoration:none;font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:6px;animation:nudge 1.8s infinite}
 @keyframes nudge{50%{transform:translate(-50%,6px)}}
@@ -111,7 +111,7 @@ footer p{margin-bottom:6px}footer .label{margin:0}
   html{scroll-snap-type:none}
   .scene{padding:76px 30px 48px 18px;min-height:auto}
   .hero{flex-direction:column;gap:30px;padding-top:80px;min-height:100svh}
-  .room-wrap{max-width:360px;width:100%}.photo{left:-2%;top:-8%;width:34%}
+  .room-wrap{max-width:360px;width:100%}.photo{left:-2%;top:-8%;width:40%}
   .hero-text{text-align:left}
   .g3,.g4{grid-template-columns:1fr}
   .big{padding:30px 22px}
@@ -123,8 +123,8 @@ footer p{margin-bottom:6px}footer .label{margin:0}
 @media(max-width:760px){.sun,.moon{width:62px;height:62px;right:46px;top:84px}.sun{box-shadow:0 0 50px 16px rgba(255,214,107,.5)}}
 
 /* ---- richer room ---- */
-:root{--hill:#93b9a1;--beam:rgba(255,246,210,.30);--curtain:#7f9cb8;--shelfIn:#6f5133;--bulb:#fff3c4;--screen2:#26334f}
-[data-theme=night]{--hill:#1d2550;--beam:rgba(150,170,255,.12);--curtain:#6a4a9a;--shelfIn:#3a2a2e;--bulb:#ffd27a;--screen2:#1b2745}
+:root{--hill:#b08b96;--beam:rgba(255,236,214,.30);--curtain:#8a3f52;--shelfIn:#6f5133;--bulb:#fff3c4;--screen2:#26334f}
+[data-theme=night]{--hill:#2a1420;--beam:rgba(255,190,205,.12);--curtain:#7a3a52;--shelfIn:#3a2a2e;--bulb:#ffd27a;--screen2:#1b2745}
 .room-wrap{--px:0;--py:0}
 .room{overflow:visible;animation:none}
 .room .l1{transform:translate(calc(var(--px)*-3px),calc(var(--py)*-2px))}
