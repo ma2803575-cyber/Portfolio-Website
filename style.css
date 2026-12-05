@@ -1,18 +1,18 @@
 :root{
   --font:'Space Grotesk',system-ui,sans-serif;--mono:'DM Mono',ui-monospace,monospace;
-  --skyA:#ffb25a;--skyB:#ff8a4c;--skyC:#f2616b;
-  --ink:#2b2118;--ink2:#6b5a4a;--paper:#fff6e4;--paperEdge:#ecd9b6;--accent:#e8602c;--accentInk:#fff;
-  --wallA:#f6cf9a;--wallB:#eeb97c;--wallC:#e3a566;--floor:#c98b58;--floorEdge:#a8693f;--floorEdge2:#8e5532;
-  --win:#9ad6ff;--frame:#fff2d6;--sunc:#fff3b0;--wood:#b8794a;--woodDark:#97603a;--woodDarker:#7a4a2b;
-  --poster:#e8602c;--cream:#fff6e4;--rug:#d9604a;--screen:#3a4a6b;--lamp:#f2c14e;--glow:#ffe08a;
+  --skyA:#8fb3d4;--skyB:#6289ae;--skyC:#3f6285;
+  --ink:#2b2118;--ink2:#6b5a4a;--paper:#fff6e4;--paperEdge:#e6d9c2;--accent:#2f6f6b;--accentInk:#fff;
+  --wallA:#dfe7ef;--wallB:#c6d3e0;--wallC:#a9bacb;--floor:#a9835c;--floorEdge:#8a6a49;--floorEdge2:#6f5439;
+  --win:#bfe0f7;--frame:#f7f9fc;--sunc:#fff6cf;--wood:#b08a63;--woodDark:#8f6c49;--woodDarker:#6f5133;
+  --poster:#3d7f78;--cream:#fff6e4;--rug:#5f7f96;--screen:#3a4a6b;--lamp:#ffd98a;--glow:#ffe9b0;
   --shadow:0 14px 30px rgba(80,35,10,.25);
 }
 [data-theme=night]{
   --skyA:#1b2550;--skyB:#121a3d;--skyC:#0a0f26;
-  --ink:#2b2433;--ink2:#6a6078;--paper:#f3ead8;--paperEdge:#d6c8aa;--accent:#f2a24b;--accentInk:#1a1630;
+  --ink:#2b2433;--ink2:#6a6078;--paper:#f3ead8;--paperEdge:#d6c8aa;--accent:#8fc0e8;--accentInk:#0f1a2c;
   --wallA:#3a3f73;--wallB:#2f3463;--wallC:#262a54;--floor:#5a4466;--floorEdge:#43324f;--floorEdge2:#35273f;
   --win:#16204a;--frame:#9aa3d6;--sunc:#f3f0d0;--wood:#7a5a5a;--woodDark:#5f4546;--woodDarker:#4a3436;
-  --poster:#f2a24b;--rug:#8a4a6a;--screen:#5fb3ff;--lamp:#ffd27a;--glow:#ffd27a;
+  --poster:#7fb0d8;--rug:#8a4a6a;--screen:#5fb3ff;--lamp:#ffd27a;--glow:#ffd27a;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;scroll-snap-type:y proximity}
@@ -123,7 +123,7 @@ footer p{margin-bottom:6px}footer .label{margin:0}
 @media(max-width:760px){.sun,.moon{width:62px;height:62px;right:46px;top:84px}.sun{box-shadow:0 0 50px 16px rgba(255,214,107,.5)}}
 
 /* ---- richer room ---- */
-:root{--hill:#e9a066;--beam:rgba(255,236,170,.28);--curtain:#e8602c;--shelfIn:#7a4a2b;--bulb:#fff1b0;--screen2:#26334f}
+:root{--hill:#93b9a1;--beam:rgba(255,246,210,.30);--curtain:#7f9cb8;--shelfIn:#6f5133;--bulb:#fff3c4;--screen2:#26334f}
 [data-theme=night]{--hill:#1d2550;--beam:rgba(150,170,255,.12);--curtain:#6a4a9a;--shelfIn:#3a2a2e;--bulb:#ffd27a;--screen2:#1b2745}
 .room-wrap{--px:0;--py:0}
 .room{overflow:visible;animation:none}
