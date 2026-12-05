@@ -111,7 +111,8 @@ footer p{margin-bottom:6px}footer .label{margin:0}
   html{scroll-snap-type:none}
   .scene{padding:76px 30px 48px 18px;min-height:auto}
   .hero{flex-direction:column;gap:30px;padding-top:80px;min-height:100svh}
-  .room-wrap{max-width:360px;width:100%}.photo{left:-2%;top:2%;width:56%}
+  .room-wrap{max-width:360px;width:100%;display:flex;flex-direction:column;align-items:center}
+  .photo{position:static;order:-1;width:64%;margin:0 0 22px}
   .hero-text{text-align:left}
   .g3,.g4{grid-template-columns:1fr}
   .big{padding:30px 22px}
