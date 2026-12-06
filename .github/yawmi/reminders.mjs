@@ -152,7 +152,7 @@ function keyFor(text) {
 async function send(item, dateKey) {
   const payload = {
     app_id: APP_ID,
-    included_segments: ['Subscribed Users'],
+    included_segments: [CFG.segment || 'Active Subscriptions'],
     headings: { en: item.title, ar: item.title },
     contents: { en: item.body, ar: item.body },
     url: item.url || CFG.appUrl,
@@ -160,7 +160,7 @@ async function send(item, dateKey) {
     idempotency_key: keyFor(`yawmi|${dateKey}|${item.id}`)
   };
   if (DRY) {
-    console.log(`[dry] ${fmt12(item.mins)} ${item.id} :: ${item.title} — ${item.body}`);
+    console.log(`[dry] ${fmt12(item.mins)} ${item.id} :: ${JSON.stringify(payload)}`);
     return { dry: true };
   }
   const res = await fetch('https://api.onesignal.com/notifications', {

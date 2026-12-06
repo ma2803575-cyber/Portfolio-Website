@@ -4,6 +4,7 @@
   "appUrl": "https://ma2803575-cyber.github.io/Portfolio-Website/lawha/",
   "iconUrl": "https://ma2803575-cyber.github.io/Portfolio-Website/lawha/assets/icon-256.png",
   "windowMinutes": 20,
+  "segment": "Active Subscriptions",
   "city": {
     "name": "أبو قرقاص، المنيا",
     "lat": 28.6736,
@@ -25,7 +26,10 @@
     {
       "id": "diploma",
       "time": "19:30",
-      "days": ["Sun", "Wed"],
+      "days": [
+        "Sun",
+        "Wed"
+      ],
       "title": "الدبلومة",
       "body": "سكشن الدبلومة دلوقتي — يلا 📚",
       "enabled": true
@@ -33,7 +37,9 @@
     {
       "id": "practice",
       "time": "19:00",
-      "days": ["Sat"],
+      "days": [
+        "Sat"
+      ],
       "title": "البريفكتس",
       "body": "وقت البريفكتس — ساعة تركيز 🎯",
       "enabled": true
