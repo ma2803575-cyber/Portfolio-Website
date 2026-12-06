@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1E5445"/><stop offset="1" stop-color="#0F2C24"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="120" fill="url(#g)"/>
+  <circle cx="256" cy="236" r="128" fill="none" stroke="#D8B478" stroke-width="10" opacity=".55"/>
+  <path d="M256 150c-46 34-70 70-70 106a70 70 0 0 0 140 0c0-36-24-72-70-106Z" fill="none" stroke="#F3EEE2" stroke-width="12" stroke-linejoin="round"/>
+  <text x="256" y="430" text-anchor="middle" font-family="serif" font-size="96" fill="#D8B478">م</text>
+</svg>

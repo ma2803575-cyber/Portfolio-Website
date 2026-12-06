@@ -1,0 +1,15 @@
+{
+  "name": "لوحة محمد",
+  "short_name": "لوحتي",
+  "description": "لوحة محمد الشخصية: الصلوات والورد، الأهداف، الشهر، الصحة، التطوير، الشغل والفلوس.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F6F1E6",
+  "theme_color": "#F6F1E6",
+  "icons": [
+    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

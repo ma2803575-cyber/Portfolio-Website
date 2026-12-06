@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>لوحة محمد</title>
+<meta name="description" content="لوحة محمد الشخصية: الصلوات والورد، الأهداف، الشهر، الصحة، التطوير، الشغل والفلوس.">
+<meta name="theme-color" content="#F6F1E6">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="bg-art" aria-hidden="true">
+  <span class="blob blob-a"></span>
+  <span class="blob blob-b"></span>
+</div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="brand" data-view-link="dashboard" aria-label="مساحتي">
+      <span class="brand-avatar"><img src="assets/avatar.png" alt="محمد علي"></span>
+      <span class="brand-text"><strong>محمد علي</strong><small><b>Badr University Assiut</b> · كلية الحاسبات والذكاء الاصطناعي · الفرقة الرابعة</small></span>
+    </button>
+
+    <nav class="tabs" id="tabs" aria-label="أقسام اللوحة">
+      <button class="tab is-active" data-view-link="dashboard">مساحتي</button>
+      <button class="tab" data-view-link="goals">الأهداف</button>
+      <button class="tab" data-view-link="month">الشهر</button>
+      <button class="tab" data-view-link="health">الصحة</button>
+      <button class="tab" data-view-link="dev">التطوير</button>
+      <button class="tab" data-view-link="work">الشغل</button>
+      <button class="tab" data-view-link="money">الفلوس</button>
+      <button class="tab" data-view-link="log">السجل</button>
+    </nav>
+
+    <div class="topbar-actions">
+      <button class="icon-btn" id="themeBtn" data-action="toggle-theme" title="الوضع الليلي" aria-label="تبديل الوضع الليلي">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8Z"/></svg>
+      </button>
+      <button class="icon-btn" data-action="open-drawer" title="الإعدادات" aria-label="الإعدادات">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="app">
+  <section class="view is-active" id="view-dashboard" aria-label="مساحتي">
+    <div id="dashGrid" class="dash-grid"></div>
+  </section>
+  <section class="view" id="view-goals" aria-label="الأهداف"><div class="page" id="goalsBody"></div></section>
+  <section class="view" id="view-month" aria-label="الشهر"><div class="page" id="monthBody"></div></section>
+  <section class="view" id="view-health" aria-label="الصحة"><div class="page" id="healthBody"></div></section>
+  <section class="view" id="view-dev" aria-label="التطوير"><div class="page" id="devBody"></div></section>
+  <section class="view" id="view-work" aria-label="الشغل"><div class="page" id="workBody"></div></section>
+  <section class="view" id="view-money" aria-label="الفلوس"><div class="page" id="moneyBody"></div></section>
+  <section class="view" id="view-log" aria-label="السجل"><div class="page" id="logBody"></div></section>
+</main>
+
+<footer class="foot">
+  <span>كل حاجة محفوظة على الجهاز · <button class="link-btn" data-action="open-drawer">نسخة احتياطية</button></span>
+</footer>
+
+<div class="scrim" id="scrim" data-action="close-drawer" hidden></div>
+<aside class="drawer" id="drawer" hidden aria-label="الإعدادات">
+  <div class="drawer-head">
+    <h2>الإعدادات</h2>
+    <button class="icon-btn" data-action="close-drawer" aria-label="قفل">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body">
+    <div class="set-block">
+      <h3>التنبيهات</h3>
+      <p class="hint">لما تفعّل الإشعارات، تذكيرات التطبيق تطلع كإشعار من المتصفح والتطبيق شغال أو متثبت على الشاشة. لو التطبيق مقفول مش هتوصل (محتاجة سيرفر، بنجهزها بعدين).</p>
+      <button class="btn btn-green" id="notifyBtn" data-action="enable-notifications">تشغيل إشعارات المتصفح</button>
+      <p class="hint" id="notifyState"></p>
+    </div>
+    <div class="set-block">
+      <h3>النسخة الاحتياطية</h3>
+      <p class="hint">بياناتك كلها على جهازك. نزّل ملف JSON واحتفظ بيه، وتقدر ترجعه في أي وقت.</p>
+      <div class="row gap">
+        <button class="btn" data-action="export">تصدير JSON</button>
+        <label class="btn btn-ghost">استيراد JSON<input type="file" id="importFile" accept="application/json,.json" hidden></label>
+      </div>
+    </div>
+    <div class="set-block">
+      <h3>الموقع وحساب المواقيت</h3>
+      <label class="field">
+        <span>مكان حساب مواقيت الصلاة</span>
+        <select id="citySelect" data-bind="city">
+          <option value="abu-qurqas">أبو قرقاص، المنيا</option>
+          <option value="asyut">أسيوط</option>
+          <option value="cairo">القاهرة</option>
+        </select>
+      </label>
+      <p class="hint">طريقة الهيئة المصرية العامة للمساحة (الفجر 19.5°، العشاء 17.5°).</p>
+    </div>
+    <div class="set-block">
+      <h3>من الأول</h3>
+      <p class="hint">بيمسح كل البيانات اللي على الجهاز ويرجّع اللوحة فاضية.</p>
+      <button class="btn btn-danger" data-action="reset-all">مسح كل البيانات</button>
+    </div>
+  </div>
+</aside>
+
+<div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
