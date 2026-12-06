@@ -1,5 +1,5 @@
 /* يومي — service worker: app shell + إشعارات */
-const CACHE = 'lawha-v5';
+const CACHE = 'lawha-v6';
 const ASSETS = [
   './', './index.html', './styles.css', './app.js', './manifest.json',
   './assets/icon.svg', './assets/fonts/fonts.css'
