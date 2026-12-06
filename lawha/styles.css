@@ -357,6 +357,7 @@ a{color:inherit}
   opacity:.55;border-radius:2px;
 }
 .tl-item{width:124px;flex:0 0 124px;position:relative;padding-top:38px;text-align:start}
+@media (max-width:480px){.tl-item{width:104px;flex:0 0 104px}.tl-title{font-size:12px}}
 .tl-dot{
   position:absolute;top:16px;inset-inline-start:14px;
   width:13px;height:13px;border-radius:50%;
@@ -702,7 +703,7 @@ a{color:inherit}
   .dash-grid{grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
   .clock{grid-column:1 / span 7}
   .prayer-card{grid-column:8 / span 5}
-  .stats{grid-column:1 / -1;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .stats{grid-column:1 / -1;grid-template-columns:repeat(3,minmax(0,1fr))}
   .sections{grid-template-columns:repeat(4,minmax(0,1fr))}
   .cover{height:84px}
   .routine-card{grid-column:span 7}

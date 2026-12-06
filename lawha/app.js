@@ -156,12 +156,12 @@ function seedState() {
       { id: uid(), name: 'Computer Architecture', lectures: [0, 0], sections: [0, 0], sheets: [0, 0], quizzes: [0, 0], due: '' }
     ],
     routineTemplate: [
-      { id: uid(), text: 'مذاكرة الكلية — مراجعة شيت 4', time: '17:00', days: [] },
-      { id: uid(), text: 'شغل Outlier — ساعتين', time: '15:00', days: [] },
-      { id: uid(), text: 'سكشن الدبلومة ML / Data', time: '19:30', days: [0, 3] },
-      { id: uid(), text: 'بريفكتس الدبلومة', time: '19:00', days: [6] },
-      { id: uid(), text: 'ورد القرآن', time: '21:30', days: [] },
-      { id: uid(), text: 'مراجعة سريعة لليوم قبل النوم', time: '22:30', days: [] }
+      { id: uid(), text: 'مذاكرة الكلية — مراجعة شيت 4', time: '17:00', hours: 2, days: [] },
+      { id: uid(), text: 'شغل Outlier — ساعتين', time: '15:00', hours: 2, days: [] },
+      { id: uid(), text: 'سكشن الدبلومة ML / Data', time: '19:30', hours: 2, days: [0, 3] },
+      { id: uid(), text: 'بريفكتس الدبلومة', time: '19:00', hours: 2, days: [6] },
+      { id: uid(), text: 'ورد القرآن', time: '21:30', hours: 0.5, days: [] },
+      { id: uid(), text: 'مراجعة سريعة لليوم قبل النوم', time: '22:30', hours: 0.25, days: [] }
     ],
     weekly: [
       { id: uid(), day: 0, time: '19:30', text: 'سكشن دبلومة ML / Data' },
@@ -241,16 +241,31 @@ function getDay(key = todayKey()) {
   const d = state.days[key];
   if (!d.prayers) d.prayers = { fajr: false, dhuhr: false, asr: false, maghrib: false, isha: false };
   if (!Array.isArray(d.routine)) d.routine = [];
-  if (!d.routineSeeded) { if (!d.routine.length) d.routine = routineForDate(key); d.routineSeeded = true; }
+  if (d.routineV !== 2) {
+    if (!d.routine.length) d.routine = routineForDate(key);
+    else {
+      const have = new Set(d.routine.filter((r) => r.prayerKey).map((r) => r.prayerKey));
+      routineForDate(key).filter((t) => t.prayerKey && !have.has(t.prayerKey)).forEach((t) => d.routine.push(t));
+    }
+    d.routineV = 2; d.routineSeeded = true;
+  }
   return d;
 }
 const donePrayers = (d) => PRAYERS.filter((p) => d.prayers[p.key]).length;
+const routineItemDone = (d, r) => (r.prayerKey ? !!d.prayers[r.prayerKey] : !!r.done);
+const doneRoutine = (d) => d.routine.filter((r) => routineItemDone(d, r)).length;
+const minsToHHMM = (m) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 
 function routineForDate(key) {
   const weekday = keyToDate(key).getDay();
-  return (state.routineTemplate || [])
+  const sched = prayerSchedule(keyToDate(key));
+  const prayers = PRAYERS.map((p) => ({
+    id: uid(), text: `صلاة ${p.name}`, time: minsToHHMM(sched[p.key].mins), hours: 0, prayerKey: p.key, done: false
+  }));
+  const tasks = (state.routineTemplate || [])
     .filter((t) => !t.days || !t.days.length || t.days.includes(weekday))
-    .map((t) => ({ id: uid(), text: t.text, time: t.time, done: false, templateId: t.id }));
+    .map((t) => ({ id: uid(), text: t.text, time: t.time, hours: t.hours || 0, done: false, templateId: t.id }));
+  return prayers.concat(tasks);
 }
 
 /* ---------------- icons ---------------- */
@@ -410,13 +425,19 @@ function renderStats() {
   const d = getDay();
   const p = donePrayers(d);
   const routineTotal = d.routine.length;
-  const routineDone = d.routine.filter((r) => r.done).length;
+  const routineDone = doneRoutine(d);
+  const hoursTotal = d.routine.reduce((s, r) => s + (Number(r.hours) || 0), 0);
+  const hoursDone = d.routine.reduce((s, r) => s + (routineItemDone(d, r) ? (Number(r.hours) || 0) : 0), 0);
   const items = [
     { label: 'الصلوات', icon: I.moon, val: `${p}<small>/5 فرض</small>`, percent: pct(p, 5), cls: '' },
     { label: 'ورد القرآن', icon: I.book, val: d.wird ? 'خلصت' : 'لسه', percent: d.wird ? 100 : 0, cls: 'is-gold' },
     { label: 'المية', icon: I.water, val: `${fmtNum(d.water, 1)}<small>/${fmtNum(state.settings.waterGoal, 1)} لتر</small>`, percent: pct(d.water, state.settings.waterGoal), cls: '' },
-    { label: 'الروتين', icon: I.check, val: `${routineDone}<small>/${routineTotal || 0} مهام</small>`, percent: pct(routineDone, routineTotal), cls: '' }
+    { label: 'الروتين', icon: I.check, val: `${routineDone}<small>/${routineTotal || 0} مهام</small>`, percent: pct(routineDone, routineTotal), cls: '' },
+    { label: 'الساعات', icon: I.clock, val: `${fmtNum(hoursDone, 1)}<small>/${fmtNum(hoursTotal, 1)} ساعة</small>`, percent: pct(hoursDone, hoursTotal), cls: '' }
   ];
+  const focusPct = Math.round(items.reduce((s, it) => s + it.percent, 0) / items.length);
+  const focusWord = focusPct >= 80 ? 'تمام' : focusPct >= 40 ? 'ماشي' : 'لسه';
+  items.push({ label: 'التزام النهاردة', icon: I.spark, val: focusWord, percent: focusPct, cls: 'is-gold' });
   return `<div class="stats">${items.map((s, i) => `<div class="stat ${s.cls}" style="animation-delay:${i * 40}ms">
     <div class="stat-top"><span class="stat-label">${s.icon}${s.label}</span><span class="stat-pct">${s.percent}%</span></div>
     <div class="stat-val">${s.val}</div>
@@ -447,7 +468,7 @@ function timelineItems() {
   const sched = prayerSchedule(now);
   const items = [];
   PRAYERS.forEach((p) => items.push({ mins: sched[p.key].mins, title: p.name, kind: 'prayer', done: !!d.prayers[p.key] }));
-  d.routine.forEach((r) => { if (r.time) items.push({ mins: timeToMins(r.time), title: r.text, kind: 'task', done: !!r.done }); });
+  d.routine.forEach((r) => { if (r.time && !r.prayerKey) items.push({ mins: timeToMins(r.time), title: r.text, kind: 'task', done: !!r.done }); });
   state.events.filter((e) => e.date === todayKey()).forEach((e) => items.push({ mins: timeToMins(e.time || '09:00'), title: e.text, kind: 'event', done: false }));
   items.sort((a, b) => a.mins - b.mins);
   const nowMins = now.getHours() * 60 + now.getMinutes();
@@ -474,9 +495,11 @@ function renderTimeline() {
 
 function renderRoutine() {
   const d = getDay();
-  const done = d.routine.filter((r) => r.done).length;
-  const list = d.routine.length ? d.routine.map((r) => `<div class="routine-item ${r.done ? 'is-done' : ''}">
-      <button class="check" role="checkbox" aria-checked="${!!r.done}" data-action="toggle-routine" data-id="${r.id}" aria-label="${esc(r.text)}">${I.check}</button>
+  const done = doneRoutine(d);
+  const hoursDone = d.routine.reduce((s, r) => s + (routineItemDone(d, r) ? (Number(r.hours) || 0) : 0), 0);
+  const sorted = d.routine.slice().sort((a, b) => timeToMins(a.time || '23:59') - timeToMins(b.time || '23:59'));
+  const list = sorted.length ? sorted.map((r) => `<div class="routine-item ${routineItemDone(d, r) ? 'is-done' : ''}">
+      <button class="check" role="checkbox" aria-checked="${routineItemDone(d, r)}" data-action="toggle-routine" data-id="${r.id}" aria-label="${esc(r.text)}">${I.check}</button>
       <span class="routine-text">${esc(r.text)}</span>
       <span class="routine-time">${r.time ? esc(to12(timeToMins(r.time))) : '—'}</span>
       <button class="mini-btn" data-action="del-routine" data-id="${r.id}" aria-label="مسح">${I.trash}</button>
@@ -484,7 +507,7 @@ function renderRoutine() {
   return `<div class="card routine-card">
     <div class="card-head">
       <h2 class="card-title">${I.check}روتين النهاردة</h2>
-      <span class="card-sub">${done}/${d.routine.length}</span>
+      <span class="card-sub">${done}/${d.routine.length} · ${fmtNum(hoursDone, 1)} ساعة</span>
     </div>
     <div class="routine-list">${list}</div>
     <div class="routine-progress"><div class="stat-bar"><i style="width:${pct(done, d.routine.length)}%"></i></div><span>${pct(done, d.routine.length)}%</span></div>
@@ -1179,7 +1202,8 @@ function onChange(action, node) {
       save(); renderView('dashboard'); break;
     }
     case 'toggle-routine': {
-      const d = getDay(); const it = d.routine.find((r) => r.id === id); if (it) it.done = !it.done;
+      const d = getDay(); const it = d.routine.find((r) => r.id === id);
+      if (it) { if (it.prayerKey) d.prayers[it.prayerKey] = !d.prayers[it.prayerKey]; else it.done = !it.done; }
       save(); renderView('dashboard'); break;
     }
     case 'del-routine': {
@@ -1363,9 +1387,10 @@ function applyDemo() {
   d.prayers = { fajr: true, dhuhr: true, asr: true, maghrib: false, isha: false };
   d.water = 1.4; d.sleep = 6.5; d.study = 2.2; d.wird = false;
   d.routine = routineForDate(todayKey());
-  d.routineSeeded = true;
-  if (d.routine[0]) d.routine[0].done = true;
-  if (d.routine[1]) d.routine[1].done = true;
+  d.routineSeeded = true; d.routineV = 2;
+  const tasks = d.routine.filter((r) => !r.prayerKey);
+  if (tasks[0]) tasks[0].done = true;
+  if (tasks[1]) tasks[1].done = true;
   d.note = 'الروبوتكس محتاج مراجعة تانية قبل الكويز. المذاكرة ماشية كويس.';
   state.work.hoursWeek = 7;
   state.work.apps = [{ id: uid(), role: 'AI Trainer (Remote)', company: 'Outlier', status: 'مقابلة', date: '2026-12-03' }];
