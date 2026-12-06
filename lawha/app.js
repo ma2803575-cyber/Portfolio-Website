@@ -155,6 +155,14 @@ function seedState() {
       { id: uid(), name: 'Database', lectures: [0, 0], sections: [0, 0], sheets: [0, 0], quizzes: [0, 0], due: '' },
       { id: uid(), name: 'Computer Architecture', lectures: [0, 0], sections: [0, 0], sheets: [0, 0], quizzes: [0, 0], due: '' }
     ],
+    routineTemplate: [
+      { id: uid(), text: 'مذاكرة الكلية — مراجعة شيت 4', time: '17:00', days: [] },
+      { id: uid(), text: 'شغل Outlier — ساعتين', time: '15:00', days: [] },
+      { id: uid(), text: 'سكشن الدبلومة ML / Data', time: '19:30', days: [0, 3] },
+      { id: uid(), text: 'بريفكتس الدبلومة', time: '19:00', days: [6] },
+      { id: uid(), text: 'ورد القرآن', time: '21:30', days: [] },
+      { id: uid(), text: 'مراجعة سريعة لليوم قبل النوم', time: '22:30', days: [] }
+    ],
     weekly: [
       { id: uid(), day: 0, time: '19:30', text: 'سكشن دبلومة ML / Data' },
       { id: uid(), day: 3, time: '19:30', text: 'سكشن دبلومة ML / Data' },
@@ -233,9 +241,17 @@ function getDay(key = todayKey()) {
   const d = state.days[key];
   if (!d.prayers) d.prayers = { fajr: false, dhuhr: false, asr: false, maghrib: false, isha: false };
   if (!Array.isArray(d.routine)) d.routine = [];
+  if (!d.routineSeeded) { if (!d.routine.length) d.routine = routineForDate(key); d.routineSeeded = true; }
   return d;
 }
 const donePrayers = (d) => PRAYERS.filter((p) => d.prayers[p.key]).length;
+
+function routineForDate(key) {
+  const weekday = keyToDate(key).getDay();
+  return (state.routineTemplate || [])
+    .filter((t) => !t.days || !t.days.length || t.days.includes(weekday))
+    .map((t) => ({ id: uid(), text: t.text, time: t.time, done: false, templateId: t.id }));
+}
 
 /* ---------------- icons ---------------- */
 const I = {
@@ -432,7 +448,6 @@ function timelineItems() {
   const items = [];
   PRAYERS.forEach((p) => items.push({ mins: sched[p.key].mins, title: p.name, kind: 'prayer', done: !!d.prayers[p.key] }));
   d.routine.forEach((r) => { if (r.time) items.push({ mins: timeToMins(r.time), title: r.text, kind: 'task', done: !!r.done }); });
-  state.weekly.filter((w) => w.day === now.getDay()).forEach((w) => items.push({ mins: timeToMins(w.time), title: w.text, kind: 'task', done: false }));
   state.events.filter((e) => e.date === todayKey()).forEach((e) => items.push({ mins: timeToMins(e.time || '09:00'), title: e.text, kind: 'event', done: false }));
   items.sort((a, b) => a.mins - b.mins);
   const nowMins = now.getHours() * 60 + now.getMinutes();
@@ -1347,14 +1362,10 @@ function applyDemo() {
   const d = getDay();
   d.prayers = { fajr: true, dhuhr: true, asr: true, maghrib: false, isha: false };
   d.water = 1.4; d.sleep = 6.5; d.study = 2.2; d.wird = false;
-  d.routine = [
-    { id: uid(), text: 'مراجعة شيت 4 للروبوتكس', time: '10:00', done: true },
-    { id: uid(), text: 'مذاكرة Machine Learning 2', time: '12:00', done: true },
-    { id: uid(), text: 'شغل Outlier — ساعتين', time: '15:00', done: true },
-    { id: uid(), text: 'Database: مراجعة الديسكشن', time: '17:30', done: true },
-    { id: uid(), text: 'سكشن الدبلومة ML / Data', time: '19:30', done: false },
-    { id: uid(), text: 'ورد القرآن', time: '21:30', done: false }
-  ];
+  d.routine = routineForDate(todayKey());
+  d.routineSeeded = true;
+  if (d.routine[0]) d.routine[0].done = true;
+  if (d.routine[1]) d.routine[1].done = true;
   d.note = 'الروبوتكس محتاج مراجعة تانية قبل الكويز. المذاكرة ماشية كويس.';
   state.work.hoursWeek = 7;
   state.work.apps = [{ id: uid(), role: 'AI Trainer (Remote)', company: 'Outlier', status: 'مقابلة', date: '2026-12-03' }];
