@@ -1,5 +1,5 @@
 /* يومي — service worker: app shell + إشعارات */
-const CACHE = 'lawha-v6';
+const CACHE = 'lawha-v7';
 const ASSETS = [
   './', './index.html', './styles.css', './app.js', './manifest.json',
   './assets/icon.svg', './assets/fonts/fonts.css'
@@ -16,15 +16,34 @@ self.addEventListener('activate', (e) => {
   );
 });
 
+const NET_FIRST = /(^|\/)(index\.html)?$|app\.js|config\.js|styles\.css|manifest\.json/;
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  const url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== location.origin) return;
+
+  const netFirst = req.mode === 'navigate' || req.destination === 'document' || NET_FIRST.test(url.pathname);
+  if (netFirst) {
+    e.respondWith(
+      fetch(req).then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+        return res;
+      }).catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html')))
+    );
+    return;
+  }
+
   e.respondWith(
-    caches.match(req).then((hit) => hit || fetch(req).then((res) => {
-      const copy = res.clone();
-      caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
-      return res;
-    }).catch(() => caches.match('./index.html')))
+    caches.match(req).then((hit) => {
+      const net = fetch(req).then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+        return res;
+      }).catch(() => hit);
+      return hit || net;
+    })
   );
 });
 
