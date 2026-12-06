@@ -1,5 +1,5 @@
 /* ==========================================================================
-   لوحة محمد — app logic
+   يومي — app logic
    بيانات محلية على الجهاز + تصدير/استيراد JSON + تذكيرات + خدمة إشعارات
    ========================================================================== */
 'use strict';
@@ -168,7 +168,7 @@ function seedState() {
       { id: uid(), title: 'البورتفوليو الشخصي', desc: 'موقع فيه كارت لكل مشروع، مستضاف على GitHub Pages.', status: 'done', link: 'https://ma2803575-cyber.github.io/Portfolio-Website/', tags: ['HTML', 'CSS', 'JS'], when: 'نوفمبر 2026' },
       { id: uid(), title: 'كابستون ML — Telecom Customer Intelligence', desc: 'تحليل بيانات عملاء اتصالات: توقع التسريب (F1 ≈ 0.72) وتوقع الفاتورة (R² ≈ 0.96) + تقرير للـ CEO.', status: 'done', link: '', tags: ['Python', 'pandas', 'scikit-learn'], when: 'نوفمبر 2026' },
       { id: uid(), title: 'SiteMind AI — مشروع تخرج الكورس', desc: 'منصة رؤية حاسوبية لمتابعة تقدم مواقع البناء وتوقع التأخير. الفكرة والـ deck خلصوا، الـ prototype لسه.', status: 'wip', link: '', tags: ['YOLO', 'CV', 'ML'], when: 'ديسمبر 2026' },
-      { id: uid(), title: 'لوحة محمد — Life Dashboard', desc: 'اللوحة دي: صلاة وورد وأهداف وفلوس وشغل وتطوير — أوفلاين PWA.', status: 'done', link: 'https://ma2803575-cyber.github.io/Portfolio-Website/lawha/', tags: ['HTML', 'CSS', 'JS', 'PWA'], when: 'ديسمبر 2026' }
+      { id: uid(), title: 'يومي — Life Dashboard', desc: 'اللوحة دي: صلاة وورد وأهداف وفلوس وشغل وتطوير — أوفلاين PWA.', status: 'done', link: 'https://ma2803575-cyber.github.io/Portfolio-Website/lawha/', tags: ['HTML', 'CSS', 'JS', 'PWA'], when: 'ديسمبر 2026' }
     ],
     weekly: [
       { id: uid(), day: 0, time: '19:30', text: 'سكشن دبلومة ML / Data' },
@@ -1093,10 +1093,16 @@ function toast(msg) {
   toastTimer = setTimeout(() => { t.classList.remove('is-on'); setTimeout(() => { t.hidden = true; }, 300); }, 4200);
 }
 
+function notifyPermission() {
+  const os = window.LawhaOneSignal;
+  if (os && os.Notifications && os.Notifications.permission) return os.Notifications.permission;
+  return ('Notification' in window) ? Notification.permission : 'unsupported';
+}
+
 function updateNotifyState() {
   const el = $('#notifyState');
   if (!el) return;
-  const perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+  const perm = notifyPermission();
   const btn = $('#notifyBtn');
   if (perm === 'granted') { el.textContent = 'الإشعارات مفعّلة على المتصفح ده.'; if (btn) btn.textContent = 'الإشعارات مفعّلة ✓'; }
   else if (perm === 'denied') { el.textContent = 'المتصفح رافض الإشعارات — فعّلها من إعدادات الموقع في المتصفح.'; if (btn) btn.textContent = 'الإشعارات مرفوضة'; }
@@ -1105,24 +1111,37 @@ function updateNotifyState() {
 }
 
 async function enableNotifications() {
+  const os = window.LawhaOneSignal;
+  if (os && os.Notifications && os.Notifications.requestPermission) {
+    try {
+      await os.Notifications.requestPermission();
+      const ok = os.Notifications.permission === 'granted';
+      updateNotifyState();
+      if (ok) {
+        toast('تم تفعيل الإشعارات');
+        try { await os.User.push({ tags: { app: 'yawmi' } }); } catch (e) {}
+      } else { toast('الإشعارات مش مفعّلة'); }
+      return;
+    } catch (e) { console.warn('OneSignal permission failed', e); }
+  }
   if (!('Notification' in window)) { toast('المتصفح مش بيدعم الإشعارات'); return; }
   const perm = await Notification.requestPermission();
   updateNotifyState();
   if (perm === 'granted') {
     toast('تم تفعيل الإشعارات');
-    try { const reg = await navigator.serviceWorker.getRegistration(); if (reg && reg.showNotification) reg.showNotification('لوحة محمد', { body: 'الإشعارات شغالة. هنفكرك بصلواتك ووردك.', icon: 'assets/icon.svg' }); } catch (e) {}
+    try { const reg = await navigator.serviceWorker.getRegistration(); if (reg && reg.showNotification) reg.showNotification('يومي', { body: 'الإشعارات شغالة. هنفكرك بصلواتك ووردك.', icon: 'assets/icon.svg' }); } catch (e) {}
     LawhaPush.syncReminders();
   } else { toast('الإشعارات مش مفعّلة'); }
 }
 
 async function fireReminder(r) {
   const opts = { body: r.text, icon: 'assets/icon.svg', badge: 'assets/icon.svg', tag: r.id, dir: 'rtl', lang: 'ar' };
-  if ('Notification' in window && Notification.permission === 'granted') {
+  if (notifyPermission() === 'granted') {
     try {
       const reg = await navigator.serviceWorker.getRegistration();
-      if (reg && reg.showNotification) await reg.showNotification('لوحة محمد', opts);
-      else new Notification('لوحة محمد', opts);
-    } catch (e) { try { new Notification('لوحة محمد', opts); } catch (err) {} }
+      if (reg && reg.showNotification) await reg.showNotification('يومي', opts);
+      else new Notification('يومي', opts);
+    } catch (e) { try { new Notification('يومي', opts); } catch (err) {} }
   }
   toast('تذكير: ' + r.text);
 }

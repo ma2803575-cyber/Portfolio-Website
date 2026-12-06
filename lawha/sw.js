@@ -1,5 +1,5 @@
-/* لوحة محمد — service worker: app shell + إشعارات */
-const CACHE = 'lawha-v4';
+/* يومي — service worker: app shell + إشعارات */
+const CACHE = 'lawha-v5';
 const ASSETS = [
   './', './index.html', './styles.css', './app.js', './manifest.json',
   './assets/icon.svg', './assets/fonts/fonts.css'

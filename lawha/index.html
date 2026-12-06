@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>لوحة محمد</title>
-<meta name="description" content="لوحة محمد الشخصية: الصلوات والورد، الأهداف، الشهر، الصحة، التطوير، الشغل والفلوس.">
+<title>يومي — لوحة محمد</title>
+<meta name="description" content="يومي — لوحة محمد الشخصية: الصلوات والورد، الأهداف، الشهر، الصحة، التطوير، الشغل والفلوس.">
 <meta name="theme-color" content="#F6F1E6">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
@@ -108,6 +108,27 @@
 
 <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
 <script src="config.js"></script>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  /* OneSignal web push — الـ SDK بيشتغل في سكوب منفصل عشان الـ service worker بتاع اللوحة يفضل شغال زي ما هو */
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function (OneSignal) {
+    const appId = (window.LAWHA_CONFIG && window.LAWHA_CONFIG.oneSignalAppId) || '';
+    if (!appId) return;
+    try {
+      await OneSignal.init({
+        appId: appId,
+        serviceWorkerPath: 'push/onesignal/OneSignalSDKWorker.js',
+        serviceWorkerParam: { scope: '/Portfolio-Website/lawha/push/onesignal/' },
+        notifyButton: { enable: false },
+        allowLocalhostAsSecureOrigin: false
+      });
+      window.LawhaOneSignal = OneSignal;
+      document.dispatchEvent(new CustomEvent('onesignal-ready'));
+      if (typeof updateNotifyState === 'function') updateNotifyState();
+    } catch (e) { console.warn('OneSignal init failed', e); }
+  });
+</script>
 <script src="app.js"></script>
 </body>
 </html>

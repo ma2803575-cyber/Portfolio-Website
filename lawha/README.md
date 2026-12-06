@@ -1,4 +1,4 @@
-# لوحة محمد — Personal Life Dashboard
+# يومي — Personal Life Dashboard
 
 تطبيق ويب ثابت (HTML/CSS/JS) عربي بالكامل، RTL، مصمم للموبايل أولًا. كل البيانات محفوظة على الجهاز (localStorage) مع تصدير/استيراد JSON. مفيش سيرفر ومفيش build step.
 
