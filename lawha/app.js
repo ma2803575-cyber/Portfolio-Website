@@ -121,7 +121,7 @@ function seedState() {
     theme: 'light',
     profile: { name: 'محمد علي', city: 'abu-qurqas' },
     college: { faculty: 'كلية الحاسبات والذكاء الاصطناعي', university: 'Badr University Assiut', year: 'الفرقة الرابعة' },
-    settings: { waterGoal: 2.5, sleepGoal: 7.5, studyGoal: 3 },
+    settings: { waterGoal: 2.5, sleepGoal: 7.5, studyGoal: 3, sleepAt: '01:00', wakeAt: '08:00' },
     quran: { surah: 'الزمر', surahNo: 39, ayah: 10, lastDone: '', streak: 0 },
     days: {},
     goals: [
@@ -162,6 +162,13 @@ function seedState() {
       { id: uid(), text: 'بريفكتس الدبلومة', time: '19:00', hours: 2, days: [6] },
       { id: uid(), text: 'ورد القرآن', time: '21:30', hours: 0.5, days: [] },
       { id: uid(), text: 'مراجعة سريعة لليوم قبل النوم', time: '22:30', hours: 0.25, days: [] }
+    ],
+    projects: [
+      { id: uid(), title: 'أُنس | ONS — تطبيق القرآن', desc: 'مصحف كامل أوفلاين، تفسير، قراء، خطط ختمة، ومسابقة حفظ — شغال لايف.', status: 'done', link: 'https://ons-quran.onrender.com', tags: ['FastAPI', 'React', 'PostgreSQL', 'PWA'], when: 'نوفمبر 2026' },
+      { id: uid(), title: 'البورتفوليو الشخصي', desc: 'موقع فيه كارت لكل مشروع، مستضاف على GitHub Pages.', status: 'done', link: 'https://ma2803575-cyber.github.io/Portfolio-Website/', tags: ['HTML', 'CSS', 'JS'], when: 'نوفمبر 2026' },
+      { id: uid(), title: 'كابستون ML — Telecom Customer Intelligence', desc: 'تحليل بيانات عملاء اتصالات: توقع التسريب (F1 ≈ 0.72) وتوقع الفاتورة (R² ≈ 0.96) + تقرير للـ CEO.', status: 'done', link: '', tags: ['Python', 'pandas', 'scikit-learn'], when: 'نوفمبر 2026' },
+      { id: uid(), title: 'SiteMind AI — مشروع تخرج الكورس', desc: 'منصة رؤية حاسوبية لمتابعة تقدم مواقع البناء وتوقع التأخير. الفكرة والـ deck خلصوا، الـ prototype لسه.', status: 'wip', link: '', tags: ['YOLO', 'CV', 'ML'], when: 'ديسمبر 2026' },
+      { id: uid(), title: 'لوحة محمد — Life Dashboard', desc: 'اللوحة دي: صلاة وورد وأهداف وفلوس وشغل وتطوير — أوفلاين PWA.', status: 'done', link: 'https://ma2803575-cyber.github.io/Portfolio-Website/lawha/', tags: ['HTML', 'CSS', 'JS', 'PWA'], when: 'ديسمبر 2026' }
     ],
     weekly: [
       { id: uid(), day: 0, time: '19:30', text: 'سكشن دبلومة ML / Data' },
@@ -241,6 +248,9 @@ function getDay(key = todayKey()) {
   const d = state.days[key];
   if (!d.prayers) d.prayers = { fajr: false, dhuhr: false, asr: false, maghrib: false, isha: false };
   if (!Array.isArray(d.routine)) d.routine = [];
+  if (!d.sleepAt) d.sleepAt = state.settings.sleepAt || '01:00';
+  if (!d.wakeAt) d.wakeAt = state.settings.wakeAt || '08:00';
+  if (!d.sleepTouched) { const _sp = sleepSpan(d.sleepAt, d.wakeAt); if (_sp) d.sleep = _sp; }
   if (d.routineV !== 2) {
     if (!d.routine.length) d.routine = routineForDate(key);
     else {
@@ -255,6 +265,12 @@ const donePrayers = (d) => PRAYERS.filter((p) => d.prayers[p.key]).length;
 const routineItemDone = (d, r) => (r.prayerKey ? !!d.prayers[r.prayerKey] : !!r.done);
 const doneRoutine = (d) => d.routine.filter((r) => routineItemDone(d, r)).length;
 const minsToHHMM = (m) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+function sleepSpan(sleptAt, wokeAt) {
+  if (!sleptAt || !wokeAt) return 0;
+  const s = timeToMins(sleptAt); const w = timeToMins(wokeAt);
+  const diff = (w - s + 1440) % 1440;
+  return diff / 60;
+}
 
 function routineForDate(key) {
   const weekday = keyToDate(key).getDay();
@@ -755,11 +771,18 @@ function miniChart(values, labels, color, unit) {
 
 function renderHealth() {
   const d = getDay();
+  const span = sleepSpan(d.sleepAt, d.wakeAt);
   const days = Array.from({ length: 7 }, (_, i) => addDays(new Date(), i - 6));
   const labels = days.map((x) => DAYS[x.getDay()].slice(0, 3));
   const waterVals = days.map((x) => (state.days[dateKey(x)] || {}).water || 0);
   const studyVals = days.map((x) => (state.days[dateKey(x)] || {}).study || 0);
   const sleepVals = days.map((x) => (state.days[dateKey(x)] || {}).sleep || 0);
+  const logRows = days.slice().reverse().filter((x) => { const dd = state.days[dateKey(x)] || {}; return dateKey(x) === todayKey() || dd.sleepAt || dd.wakeAt; }).map((x) => {
+    const k = dateKey(x); const dd = state.days[k] || {};
+    const sp = sleepSpan(dd.sleepAt, dd.wakeAt);
+    const label = k === todayKey() ? 'النهاردة' : DAYS[x.getDay()];
+    return `<div class="sleep-row"><b>${label}</b><span>${dd.sleepAt ? to12(timeToMins(dd.sleepAt)) : '—'}</span><span>${dd.wakeAt ? to12(timeToMins(dd.wakeAt)) : '—'}</span><span>${sp ? fmtNum(sp, 1) + ' س' : '—'}</span></div>`;
+  }).join('');
   const metric = (key, label, icon, value, step, unit, extra = '') => `<div class="metric">
       <span class="metric-label">${icon}${label}</span>
       <span class="metric-val">${fmtNum(value, 1)}<small> ${unit}</small></span>
@@ -786,10 +809,47 @@ function renderHealth() {
       ${miniChart(studyVals, labels, 'var(--green)', 'المذاكرة آخر أسبوع')}
       <div class="card-head" style="margin:14px 0 6px"><span class="card-sub">ساعات النوم</span></div>
       ${miniChart(sleepVals, labels, 'var(--gold-2)', 'النوم آخر أسبوع')}
+    </div>
+    <div class="card sleep-card">
+      <div class="card-head"><h2 class="card-title">${I.moon}النوم والاستيقاظ</h2>
+        <span class="card-sub">${span ? `نمت ${fmtNum(span, 1)} ساعة` : 'حدد وقت النوم والاستيقاظ'}</span></div>
+      <div class="sleep-inputs">
+        <label class="field"><span>نمت الساعة</span><input type="time" value="${esc(d.sleepAt || '01:00')}" data-bind="sleep-at" aria-label="وقت النوم"></label>
+        <label class="field"><span>صحيت الساعة</span><input type="time" value="${esc(d.wakeAt || '08:00')}" data-bind="wake-at" aria-label="وقت الاستيقاظ"></label>
+        <div class="field"><span>مدة النوم</span><b class="sleep-total">${span ? fmtNum(span, 1) + ' ساعة' : '—'}</b></div>
+      </div>
+      <div class="card-head" style="margin:14px 0 4px"><span class="card-sub">سجل النوم — آخر 7 أيام</span></div>
+      <div class="sleep-log">
+        <div class="sleep-row is-head"><b>اليوم</b><span>نمت</span><span>صحيت</span><span>المدة</span></div>
+        ${logRows}
+      </div>
     </div>`;
 }
 
 /* ---------------- dev ---------------- */
+function renderProjects() {
+  const list = state.projects || [];
+  const doneN = list.filter((p) => p.status === 'done').length;
+  const cards = list.map((p) => `<article class="proj-card">
+      <div class="proj-top">
+        <h3 class="proj-title">${esc(p.title)}</h3>
+        <span class="chip ${p.status === 'done' ? 'chip-green' : 'chip-gold'}">${p.status === 'done' ? 'خلص' : 'شغال عليه'}</span>
+      </div>
+      <p class="proj-desc">${esc(p.desc)}</p>
+      <div class="proj-tags">${(p.tags || []).map((t) => `<span class="chip">${esc(t)}</span>`).join('')}${p.when ? `<span class="proj-when">${esc(p.when)}</span>` : ''}</div>
+      <div class="proj-actions">
+        ${p.link ? `<a class="btn btn-sm" href="${esc(p.link)}" target="_blank" rel="noopener">افتح</a>` : ''}
+        <button class="mini-btn" data-action="toggle-project" data-id="${p.id}" aria-label="تغيير الحالة">${I.check}</button>
+        <button class="mini-btn" data-action="del-project" data-id="${p.id}" aria-label="مسح">${I.trash}</button>
+      </div>
+    </article>`).join('');
+  return `<div class="card projects-card">
+    <div class="card-head"><h2 class="card-title">${I.spark}المشاريع والإنجازات</h2>
+      <span class="card-sub">${doneN} خلصوا · ${list.length - doneN} شغال عليهم</span></div>
+    <div class="proj-grid">${cards || '<p class="empty">مفيش مشاريع مسجلة.</p>'}</div>
+  </div>`;
+}
+
 function renderDev() {
   const tracks = state.learning.map((t) => `<div class="track">
       <div class="track-top">
@@ -815,6 +875,7 @@ function renderDev() {
       <div><div class="eyebrow">التطوير</div><h1>اللي بتتعلمه دلوقتي</h1><p>Python و ML، الكورسات، والمقابلة الجاية.</p></div>
       <span class="chip chip-gold">متوسط التقدم ${avgProgress(state.learning)}%</span>
     </div>
+    ${renderProjects()}
     <div class="split">${tracks}</div>
     <form class="card" data-form="track">
       <div class="card-head"><h2 class="card-title">${I.plus}مسار جديد</h2></div>
@@ -1201,6 +1262,11 @@ function onChange(action, node) {
       if (d.wird) { state.quran.lastDone = todayKey(); state.quran.streak = (state.quran.streak || 0) + 1; }
       save(); renderView('dashboard'); break;
     }
+    case 'toggle-project': {
+      const pr = state.projects.find((x) => x.id === id); if (pr) pr.status = pr.status === 'done' ? 'wip' : 'done';
+      save(); renderView('dev'); break;
+    }
+    case 'del-project': state.projects = state.projects.filter((x) => x.id !== id); save(); renderView('dev'); break;
     case 'toggle-routine': {
       const d = getDay(); const it = d.routine.find((r) => r.id === id);
       if (it) { if (it.prayerKey) d.prayers[it.prayerKey] = !d.prayers[it.prayerKey]; else it.done = !it.done; }
@@ -1236,6 +1302,7 @@ function onChange(action, node) {
     case 'health-step': {
       const d = getDay(); const k = node.dataset.metric; const delta = Number(node.dataset.delta);
       d[k] = Math.max(0, Math.round(((d[k] || 0) + delta) * 100) / 100);
+      if (k === 'sleep') d.sleepTouched = true;
       save(); renderView('health'); break;
     }
     case 'subject-step': {
@@ -1361,6 +1428,14 @@ document.addEventListener('input', (e) => {
 document.addEventListener('change', (e) => {
   if (e.target.id === 'importFile' || e.target.id === 'importFile2') { if (e.target.files[0]) importData(e.target.files[0]); }
   if (e.target.id === 'citySelect') { state.profile.city = e.target.value; save(); renderView('dashboard'); renderView('month'); }
+  const bn = e.target.closest('[data-bind]');
+  if (bn && (bn.dataset.bind === 'sleep-at' || bn.dataset.bind === 'wake-at')) {
+    const dd = getDay();
+    if (bn.dataset.bind === 'sleep-at') dd.sleepAt = bn.value; else dd.wakeAt = bn.value;
+    const sp = sleepSpan(dd.sleepAt, dd.wakeAt);
+    if (sp) dd.sleep = sp;
+    save(); renderView('health');
+  }
 });
 
 window.addEventListener('hashchange', () => {
@@ -1414,6 +1489,7 @@ function applyDemo() {
       prayers: { fajr: i % 3 !== 0, dhuhr: true, asr: i % 2 === 0, maghrib: true, isha: i % 4 !== 0 },
       wird: i % 2 === 0, water: [2.1, 1.7, 2.5, 1.2, 2.3, 1.9][i - 1],
       sleep: [7, 6, 7.5, 5.5, 8, 6.5][i - 1], study: [2, 3, 1.5, 2.5, 1, 3.5][i - 1],
+      sleepAt: ['01:00', '01:30', '00:45', '02:00', '01:15', '01:00'][i - 1], wakeAt: ['08:00', '08:30', '07:45', '09:00', '08:15', '08:00'][i - 1],
       routine: [], note: ''
     };
   }
