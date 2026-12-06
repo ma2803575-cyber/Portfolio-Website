@@ -1,0 +1,58 @@
+{
+  "appId": "094b0407-0424-48e8-8961-dc0e82a8d6a7",
+  "timezone": "Africa/Cairo",
+  "appUrl": "https://ma2803575-cyber.github.io/Portfolio-Website/lawha/",
+  "iconUrl": "https://ma2803575-cyber.github.io/Portfolio-Website/lawha/assets/icon-256.png",
+  "windowMinutes": 20,
+  "city": {
+    "name": "أبو قرقاص، المنيا",
+    "lat": 28.6736,
+    "lng": 30.7064
+  },
+  "prayers": {
+    "enabled": true,
+    "offsetMinutes": 0
+  },
+  "reminders": [
+    {
+      "id": "wird",
+      "time": "21:30",
+      "days": "all",
+      "title": "ورد القرآن",
+      "body": "وقت الورد — كمّل من الزمر 39:10 🌙",
+      "enabled": true
+    },
+    {
+      "id": "diploma",
+      "time": "19:30",
+      "days": ["Sun", "Wed"],
+      "title": "الدبلومة",
+      "body": "سكشن الدبلومة دلوقتي — يلا 📚",
+      "enabled": true
+    },
+    {
+      "id": "practice",
+      "time": "19:00",
+      "days": ["Sat"],
+      "title": "البريفكتس",
+      "body": "وقت البريفكتس — ساعة تركيز 🎯",
+      "enabled": true
+    },
+    {
+      "id": "sleep",
+      "time": "00:45",
+      "days": "all",
+      "title": "يومي",
+      "body": "اقفل اللابتوب ونام — بكرة بدري 🌙",
+      "enabled": false
+    },
+    {
+      "id": "wake",
+      "time": "08:00",
+      "days": "all",
+      "title": "يومي",
+      "body": "صباح الخير — ابدأ يومك ☀️",
+      "enabled": false
+    }
+  ]
+}
