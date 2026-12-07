@@ -13,4 +13,9 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Send due
+      - name: Send due reminders
+        env:
+          ONESIGNAL_REST_KEY: ${{ secrets.ONESIGNAL_REST_KEY }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          AT: ${{ inputs.at }}
+        run: node .github/yawmi/reminders.mjs
